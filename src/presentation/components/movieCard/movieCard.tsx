@@ -1,26 +1,35 @@
+import { Button, Card } from "antd";
 import { Link } from "react-router-dom";
 import type { MovieSummary } from "../../../domain/entities/movie-summary";
-import { Card } from "antd";
+import { usePrefetchGetMovieById } from "../../../application/queries/get-movie-by-id/usePrefetchGetMovieById";
 
-interface MovieComponentProps {
+interface MovieCardProps {
     movie: MovieSummary;
 }
 
-export function MovieCard({ movie }: MovieComponentProps) {
+export function MovieCard({ movie }: MovieCardProps) {
+    const { prefetchGetMovieById } = usePrefetchGetMovieById();
+
     return (
-        <Card title={movie.title} bordered={false}>
-            <div className="movie-item">
-                <div>
-                    {movie.poster_path && (
-                      <img src={`https://image.tmdb.org/t/p/w200${movie.poster_path}`} alt={movie.title} />
-                    )}
-                </div>
-                <div className="movie-excerpt">
-                    <Link to={`/movie/${movie.id}`} className="btn btn-primary">
-                        Ver detalhes
-                    </Link>
-                </div>
-            </div>
-        </Card>
-    );
+      <Card
+          variant="borderless"
+          cover={
+              <img
+                  draggable={false}
+                  alt={movie.title}
+                  src={`https://image.tmdb.org/t/p/w200${movie.poster_path}`}
+              />
+          }
+      >
+          <Card.Meta title={movie.title} />
+
+          <Button
+              type="link"
+              size="large"
+              onMouseEnter={() => prefetchGetMovieById(movie.id)}
+          >
+              <Link to={`/movie/${movie.id}`}>Ver detalhes</Link>
+          </Button>
+      </Card>
+  );
 }

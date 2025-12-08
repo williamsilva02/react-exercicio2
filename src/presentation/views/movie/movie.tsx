@@ -1,36 +1,34 @@
-import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
-import { getMovieById } from "../../../infrastructure/movies/service";
-import type { MovieDetail } from "../../../domain/entities/movie-detail";
 import { Col, Row } from "antd";
+import { useGetMovieById } from "../../../application/queries/get-movie-by-id/useGetMovieById";
 
-export function Movie() {
-    const [movie, setMovie] = useState<MovieDetail>({} as MovieDetail);
-    const { movieId } = useParams();
-
-    useEffect(() => {
-        const getMovie = async () => {
-            if (!movieId) return;
-            const { data } = await getMovieById(movieId);
-            setMovie(data);
-        };
-        getMovie();
-    }, [movieId]);
+export default function Movie() {
+    const { data: movie, isLoading } = useGetMovieById();
 
     return (
         <section className="movie-detail">
-            <div className="container">
+            {isLoading ? (
+                <h1>Carregando filme...</h1>
+            ) : (
                 <Row>
-                    <Col span={24}>
-                        <h1>{movie.title}</h1>
+                        <Col span={12}>
+                            <figure>
+                                <img
+                                    src={`https://image.tmdb.org/t/p/w500${movie?.poster_path}`}
+                                    alt={movie?.title}
+                                />
+                            </figure>
+                        </Col>
 
-                        {movie.poster_path && (
-                            <img src={`https://image.tmdb.org/t/p/w400${movie.poster_path}`} alt={movie.title} />
-                        )}
-                        <p>{movie.overview}</p>
-                    </Col>
-                </Row>
-            </div>
+                        <Col span={12}>
+                            <h1>{movie?.title}</h1>
+                            <ul>
+                                <li>Linguagem original: {movie?.original_language}</li>
+                                <li>Orçamento inicial: {movie?.budget}</li>
+                            </ul>
+                            <div className="description">{movie?.overview}</div>
+                        </Col>
+                    </Row>
+            )}
         </section>
     );
 }
